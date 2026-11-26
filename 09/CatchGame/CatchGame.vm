@@ -1,0 +1,343 @@
+function CatchGame.new 0
+push constant 6
+call Memory.alloc 1
+pop pointer 0
+push constant 220
+push constant 240
+push constant 60
+push constant 8
+call Paddle.new 4
+pop this 0
+push constant 0
+pop this 1
+push constant 250
+pop this 2
+push constant 20
+pop this 3
+push constant 0
+pop this 4
+push constant 17
+pop this 5
+push pointer 0
+return
+function CatchGame.dispose 0
+push argument 0
+pop pointer 0
+push this 0
+call Paddle.dispose 1
+pop temp 0
+push pointer 0
+call Memory.deAlloc 1
+pop temp 0
+push constant 0
+return
+function CatchGame.movePaddle 0
+push argument 0
+pop pointer 0
+push this 1
+push constant 1
+eq
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push this 0
+call Paddle.moveLeft 1
+pop temp 0
+label IF_FALSE0
+push this 1
+push constant 2
+eq
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push this 0
+call Paddle.moveRight 1
+pop temp 0
+label IF_FALSE1
+push constant 5
+call Sys.wait 1
+pop temp 0
+push constant 0
+return
+function CatchGame.nextDropX 0
+push argument 0
+pop pointer 0
+push this 5
+push constant 73
+add
+pop this 5
+push this 5
+push constant 460
+gt
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push this 5
+push constant 440
+sub
+pop this 5
+label IF_FALSE0
+push this 5
+push constant 20
+add
+return
+function CatchGame.updateDrop 0
+push argument 0
+pop pointer 0
+push constant 0
+call Screen.setColor 1
+pop temp 0
+push this 2
+push this 3
+push constant 5
+call Screen.drawCircle 3
+pop temp 0
+push this 3
+push constant 2
+add
+pop this 3
+push this 3
+push constant 234
+gt
+push this 3
+push constant 245
+lt
+and
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push this 2
+push this 0
+call Paddle.getLeft 1
+gt
+push this 2
+push this 0
+call Paddle.getRight 1
+lt
+and
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push this 4
+push constant 1
+add
+pop this 4
+push constant 20
+pop this 3
+push pointer 0
+call CatchGame.nextDropX 1
+pop this 2
+push pointer 0
+call CatchGame.drawScore 1
+pop temp 0
+push constant 0
+return
+label IF_FALSE1
+label IF_FALSE0
+push this 3
+push constant 248
+gt
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push constant 0
+not
+return
+label IF_FALSE2
+push constant 0
+not
+call Screen.setColor 1
+pop temp 0
+push this 2
+push this 3
+push constant 5
+call Screen.drawCircle 3
+pop temp 0
+push constant 0
+return
+function CatchGame.drawScore 0
+push argument 0
+pop pointer 0
+push constant 0
+push constant 0
+call Output.moveCursor 2
+pop temp 0
+push constant 7
+call String.new 1
+push constant 83
+call String.appendChar 2
+push constant 99
+call String.appendChar 2
+push constant 111
+call String.appendChar 2
+push constant 114
+call String.appendChar 2
+push constant 101
+call String.appendChar 2
+push constant 58
+call String.appendChar 2
+push constant 32
+call String.appendChar 2
+call Output.printString 1
+pop temp 0
+push this 4
+call Output.printInt 1
+pop temp 0
+push constant 0
+return
+function CatchGame.run 2
+push argument 0
+pop pointer 0
+push constant 0
+pop local 1
+push pointer 0
+call CatchGame.drawScore 1
+pop temp 0
+label WHILE_EXP0
+push local 1
+not
+not
+if-goto WHILE_END0
+call Keyboard.keyPressed 0
+pop local 0
+push local 0
+push constant 81
+eq
+if-goto IF_TRUE0
+goto IF_FALSE0
+label IF_TRUE0
+push constant 0
+not
+pop local 1
+label IF_FALSE0
+push local 0
+push constant 130
+eq
+if-goto IF_TRUE1
+goto IF_FALSE1
+label IF_TRUE1
+push constant 1
+pop this 1
+label IF_FALSE1
+push local 0
+push constant 132
+eq
+if-goto IF_TRUE2
+goto IF_FALSE2
+label IF_TRUE2
+push constant 2
+pop this 1
+label IF_FALSE2
+push local 0
+push constant 0
+eq
+if-goto IF_TRUE3
+goto IF_FALSE3
+label IF_TRUE3
+push constant 0
+pop this 1
+label IF_FALSE3
+push local 0
+push constant 0
+eq
+not
+if-goto IF_TRUE4
+goto IF_FALSE4
+label IF_TRUE4
+push this 5
+push constant 13
+add
+pop this 5
+push this 5
+push constant 460
+gt
+if-goto IF_TRUE5
+goto IF_FALSE5
+label IF_TRUE5
+push this 5
+push constant 440
+sub
+pop this 5
+label IF_FALSE5
+label IF_FALSE4
+push pointer 0
+call CatchGame.movePaddle 1
+pop temp 0
+push pointer 0
+call CatchGame.updateDrop 1
+if-goto IF_TRUE6
+goto IF_FALSE6
+label IF_TRUE6
+push constant 0
+not
+pop local 1
+label IF_FALSE6
+goto WHILE_EXP0
+label WHILE_END0
+push constant 10
+push constant 27
+call Output.moveCursor 2
+pop temp 0
+push constant 10
+call String.new 1
+push constant 71
+call String.appendChar 2
+push constant 65
+call String.appendChar 2
+push constant 77
+call String.appendChar 2
+push constant 69
+call String.appendChar 2
+push constant 32
+call String.appendChar 2
+push constant 79
+call String.appendChar 2
+push constant 86
+call String.appendChar 2
+push constant 69
+call String.appendChar 2
+push constant 82
+call String.appendChar 2
+push constant 33
+call String.appendChar 2
+call Output.printString 1
+pop temp 0
+push constant 12
+push constant 25
+call Output.moveCursor 2
+pop temp 0
+push constant 13
+call String.new 1
+push constant 70
+call String.appendChar 2
+push constant 105
+call String.appendChar 2
+push constant 110
+call String.appendChar 2
+push constant 97
+call String.appendChar 2
+push constant 108
+call String.appendChar 2
+push constant 32
+call String.appendChar 2
+push constant 83
+call String.appendChar 2
+push constant 99
+call String.appendChar 2
+push constant 111
+call String.appendChar 2
+push constant 114
+call String.appendChar 2
+push constant 101
+call String.appendChar 2
+push constant 58
+call String.appendChar 2
+push constant 32
+call String.appendChar 2
+call Output.printString 1
+pop temp 0
+push this 4
+call Output.printInt 1
+pop temp 0
+push constant 0
+return

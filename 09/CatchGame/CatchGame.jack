@@ -1,0 +1,121 @@
+/** 遊戲控制器：負責管理玩家板子、掉落物、鍵盤輸入與計分 */
+class CatchGame {
+    field Paddle paddle;      // 玩家控制的板子
+    field int direction;      // 移動方向: 0=不動, 1=左, 2=右
+    field int dropX, dropY;   // 掉落物的座標
+    field int score;          // 分數
+    field int seed;           // 用於產生偽隨機數的種子
+
+    /** 初始化遊戲 */
+    constructor CatchGame new() {
+        // 建立板子：初始 X=220, Y=240, 寬度=60, 高度=8
+        let paddle = Paddle.new(220, 240, 60, 8);
+        let direction = 0;
+        let dropX = 250;
+        let dropY = 20;
+        let score = 0;
+        let seed = 17;
+        return this;
+    }
+
+    /** 釋放記憶體 */
+    method void dispose() {
+        do paddle.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+
+    /** 移動玩家板子 */
+    method void movePaddle() {
+        if (direction = 1) { do paddle.moveLeft(); }
+        if (direction = 2) { do paddle.moveRight(); }
+        do Sys.wait(5); // 控制遊戲速度
+        return;
+    }
+
+    /** 產生下一個掉落物的 X 座標 (範圍約 20 ~ 480) */
+    method int nextDropX() {
+        let seed = seed + 73;
+        if (seed > 460) {
+            let seed = seed - 440;
+        }
+        return seed + 20;
+    }
+
+    /** 更新掉落物位置與碰撞判斷 */
+    method boolean updateDrop() {
+        // 擦除舊的掉落物
+        do Screen.setColor(false);
+        do Screen.drawCircle(dropX, dropY, 5);
+
+        // 往下掉
+        let dropY = dropY + 2;
+
+        // 檢查是否碰到板子 (板子 Y 座標在 240)
+        if ((dropY > 234) & (dropY < 245)) {
+            if ((dropX > paddle.getLeft()) & (dropX < paddle.getRight())) {
+                // 接到了！加分並重置掉落物
+                let score = score + 1;
+                let dropY = 20;
+                let dropX = nextDropX();
+                do drawScore();
+                return false;
+            }
+        }
+
+        // 檢查是否掉到底部沒接到 (Game Over)
+        if (dropY > 248) {
+            return true;
+        }
+
+        // 畫出新的掉落物
+        do Screen.setColor(true);
+        do Screen.drawCircle(dropX, dropY, 5);
+        return false;
+    }
+
+    /** 在左上角顯示分數 */
+    method void drawScore() {
+        do Output.moveCursor(0, 0);
+        do Output.printString("Score: ");
+        do Output.printInt(score);
+        return;
+    }
+
+    /** 遊戲主迴圈 */
+    method void run() {
+        var char key;
+        var boolean exit;
+        let exit = false;
+
+        do drawScore();
+
+        while (~exit) {
+            // 等待按鍵或持續移動
+            let key = Keyboard.keyPressed();
+            if (key = 81)  { let exit = true; }     // 按 Q 鍵離開
+            if (key = 130) { let direction = 1; }   // 左方向鍵
+            if (key = 132) { let direction = 2; }   // 右方向鍵
+            if (key = 0)   { let direction = 0; }   // 放開按鍵停止移動
+
+            // 只要玩家有按過按鍵就更新隨機種子，讓掉落位置更隨機
+            if (~(key = 0)) {
+                let seed = seed + 13;
+                if (seed > 460) { let seed = seed - 440; }
+            }
+
+            do movePaddle();
+            if (updateDrop()) {
+                let exit = true; // 沒接到球，遊戲結束
+            }
+        }
+
+        // 顯示 Game Over 畫面
+        do Output.moveCursor(10, 27);
+        do Output.printString("GAME OVER!");
+        do Output.moveCursor(12, 25);
+        do Output.printString("Final Score: ");
+        do Output.printInt(score);
+        return;
+    }
+}

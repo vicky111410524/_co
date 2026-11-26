@@ -1,0 +1,10 @@
+/** 程式進入點：啟動並執行接方塊遊戲 */
+class Main {
+    function void main() {
+        var CatchGame game;
+        let game = CatchGame.new();
+        do game.run();
+        do game.dispose();
+        return;
+    }
+}
